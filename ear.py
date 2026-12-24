@@ -1,4 +1,4 @@
-"Only for hearing the user. English, 100% local."
+"Only for hearing the user."
 
 import re
 

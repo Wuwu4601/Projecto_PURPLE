@@ -7,8 +7,9 @@ import re
 from datetime import datetime
 from voice import speak
 from apps import add_command, find_command, find_executables
-from voice import listen_once
-from purple import YES_WORDS
+from ear import listen_once
+
+YES_WORDS = {"yes", "yeah", "yep", "sure", "correct"}
 
 MEMORY_FILE = os.path.join(os.path.dirname(os.path.abspath(__file__)), "memory.json")
 
@@ -32,16 +33,22 @@ def handle_memory(goal):
         speak("You told me: " + ". ".join(facts) + "." if facts else "Nothing yet.")
         return True
 
+    if goal == "forget that":
+        save_memory(load_memory()[:-1])
+        speak("Gone.")
+        return True
+
     if "forget everything" in goal:
         save_memory([])
         speak("Done. Clean slate.")
         return True
 
-    match = re.match(r"(?:purple )?(?:please )?remember (?:that )?(.+)", goal)
+    match = re.match(r"(?:(?:yo|hey|purple|please|can you|could you) )*"
+                     r"(?:remember|save|don't forget) (?:this )?(?:that )?(.+)", goal)
 
-    if match:
+    if match and len(match.group(1).split()) >= 3:
         save_memory(load_memory() + [match.group(1)])
-        speak("Got it. I'll remember that.")
+        speak("Got it.")
         return True
 
     return False
@@ -55,6 +62,7 @@ def handle_time(goal):
         return True
 
     return False
+
 
 def add_new_app():
     

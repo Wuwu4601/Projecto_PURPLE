@@ -9,15 +9,16 @@ from voice import generate
 
 frases = [
     "So, what are we doing today? Make it fun.",
-        "The voice service isn't responding. Even I can't fix that.",
-        "Alright, no worries. I'm still the strongest anyway.",
+    "The voice service isn't responding. Even I can't fix that.",
+    "Alright, no worries. I'm still the strongest anyway.",
     "Huh? Never heard of that command.",
     "Searching your disk. This may take a moment.",
     "Which app do you want to add?",
     "Alright, I'm out of candidates.",
     "I couldn't find that app. Even I have limits.",
-    "Got it. I'll remember that.",
-    "Later. Try not to miss me.",
+    "Got it.",
+    "Gone.",
+    "Try not to miss me.",
     
 ]
 

@@ -6,15 +6,10 @@ import re
 import string
 import time
 
-# ---------------------------------------------------------------
-#  REGISTRO DE APPS
-# ---------------------------------------------------------------
 
 _DEFAULTS = {
-    "Spotify": (
-        ["spotify"],
-        [r"C:\Users\montr\AppData\Roaming\Spotify\Spotify.exe"],
-    ),
+
+
     "Discord": (
         ["discord"],
         [r"C:\Users\montr\AppData\Local\Discord\Update.exe",
@@ -56,9 +51,6 @@ def find_command(text):
     return None, None
 
 
-# ---------------------------------------------------------------
-#  BUSCADOR DE EJECUTABLES
-# ---------------------------------------------------------------
 
 SKIP_DIRS = {
     "windows", "$recycle.bin", "system volume information", "winsxs",

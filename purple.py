@@ -7,23 +7,23 @@ import subprocess
 from ear import listen_once
 from voice import speak, _load_model
 from apps import find_command
-from skill import handle_memory, handle_time
-from skill import add_new_app
-from brain import thinking
+from skill import handle_memory, handle_time, add_new_app
+from brain import thinking, start_server
+from web import web_context
 
 # Set to True so PURPLE only answers when you say "Purple"
 REQUIRE_PURPLE = False
 
 CANCEL_WORDS = {"nothing", "cancel", "never mind", "forget it"}
-EXIT_WORDS = {"stop", "goodbye", "go to sleep"}
-YES_WORDS = {"yes", "yeah", "yep", "sure", "correct"}
+EXIT = (r"(ok |okay |alright )?(stop|bye|goodbye|good bye|see ya|see you|go to sleep|shut yourself down)"
+        r"( (bro|man|dude|buddy|purple|gojo|later|now|then))*")
 
 
 
 def handle(goal):
     "Return False only when PURPLE should close."
 
-    if goal in EXIT_WORDS:
+    if re.fullmatch(EXIT, goal) or re.search(r"\b(see you|see ya)( later)?( man| bro)?$", goal):
         speak("Later. Try not to miss me.")
         return False
 
@@ -45,12 +45,18 @@ def handle(goal):
             subprocess.Popen(command)
             return True
 
-    speak(thinking(goal))
-    return True
+    context = web_context(goal)
+
+    if context is None:
+        speak("Search failed. Not even I can beat your internet.")
+    else:
+        speak(thinking(goal, context))  
+        return True
 
 
 def main():
-
+    
+    start_server()
     _load_model()
 
     goal = listen_once(prompt="So, what are we doing today? Make it fun.")
