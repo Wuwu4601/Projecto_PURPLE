@@ -8,6 +8,8 @@ import scipy.io.wavfile as wav
 import re
 import textwrap
 
+from concurrent.futures import ThreadPoolExecutor
+
 REFERENCE_VOICE = r"F:\Music\Voices\saturoGojo_compilation_ver2.mp3"
 CACHE_DIR = "tts_cache"
 os.makedirs(CACHE_DIR, exist_ok=True)
@@ -70,11 +72,13 @@ def generate(text):
     return path
 
 def split_text(text):
+    "Cut the answer into sentences that XTTS can handle."
     for sentence in re.split(r"(?<=[.!?])\s+", text.strip()):
         yield from textwrap.wrap(sentence, 240)
 
+
 def speak(text):
-    
+
     print(text)
 
     # Si la frase completa ya esta en cache, se reproduce tal cual
@@ -83,5 +87,7 @@ def speak(text):
         winsound.PlaySound(whole, winsound.SND_FILENAME)
         return
 
-    for part in split_text(text):
-        winsound.PlaySound(generate(part), winsound.SND_FILENAME)
+    # Un hilo genera la siguiente parte mientras suena la actual
+    with ThreadPoolExecutor(max_workers=1) as pool:
+        for path in pool.map(generate, split_text(text)):
+            winsound.PlaySound(path, winsound.SND_FILENAME)

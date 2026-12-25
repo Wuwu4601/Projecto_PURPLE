@@ -8,6 +8,7 @@ from ear import listen_once
 from voice import speak, _load_model
 from apps import find_command
 from skill import handle_memory, handle_time, add_new_app
+from skill import handle_weather, keep_weather_fresh
 from brain import thinking, start_server
 from web import web_context
 
@@ -31,7 +32,7 @@ def handle(goal):
         speak("Alright, no worries. I'm still the strongest anyway.")
         return True
 
-    if handle_memory(goal) or handle_time(goal):
+    if handle_memory(goal) or handle_weather(goal) or handle_time(goal):
         return True
 
     if re.search(r"\b(add|new) (an? )?(new )?app", goal):
@@ -50,13 +51,15 @@ def handle(goal):
     if context is None:
         speak("Search failed. Not even I can beat your internet.")
     else:
-        speak(thinking(goal, context))  
-        return True
+        speak(thinking(goal, context))
+
+    return True
 
 
 def main():
     
     start_server()
+    keep_weather_fresh()
     _load_model()
 
     goal = listen_once(prompt="So, what are we doing today? Make it fun.")
